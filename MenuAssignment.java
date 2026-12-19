@@ -27,11 +27,16 @@ public class MenuAssignment extends JFrame implements ActionListener {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
+        // IMPROVEMENT 1:
+        // Enable line wrapping for better text readability.
         textArea = new JTextArea();
-        add(new JScrollPane(textArea), BorderLayout.CENTER);
+        textArea.setLineWrap(true);
+        textArea.setWrapStyleWord(true);
+
+        JScrollPane scrollPane = new JScrollPane(textArea);
+        add(scrollPane, BorderLayout.CENTER);
 
         JMenuBar menuBar = new JMenuBar();
-
         JMenu menu = new JMenu("Options");
 
         dateTimeItem = new JMenuItem("Show Date and Time");
@@ -50,7 +55,6 @@ public class MenuAssignment extends JFrame implements ActionListener {
         menu.add(exitItem);
 
         menuBar.add(menu);
-
         setJMenuBar(menuBar);
 
         setVisible(true);
@@ -72,35 +76,46 @@ public class MenuAssignment extends JFrame implements ActionListener {
 
         else if (e.getSource() == saveItem) {
 
-            try {
-                FileWriter writer = new FileWriter("log.txt");
+            // IMPROVEMENT 2:
+            // Automatically close the file using try-with-resources.
+
+            try (FileWriter writer = new FileWriter("log.txt")) {
 
                 writer.write(textArea.getText());
 
-                writer.close();
-
                 JOptionPane.showMessageDialog(this,
-                        "Text saved to log.txt");
+                        "Text saved successfully to log.txt");
 
             } catch (IOException ex) {
 
                 JOptionPane.showMessageDialog(this,
-                        "Error saving file");
+                        "Error saving file: " + ex.getMessage());
             }
         }
 
         else if (e.getSource() == colorItem) {
 
+            // IMPROVEMENT 3:
+            // Generate different shades of green using HSB values.
+            // Generate the color only once during each program run.
+
             if (currentGreenColor == null) {
 
                 Random random = new Random();
 
-                int greenValue = 100 + random.nextInt(156);
+                float hue = 0.28f + random.nextFloat() * 0.12f;
+                float saturation = 0.35f + random.nextFloat() * 0.35f;
+                float brightness = 0.65f + random.nextFloat() * 0.30f;
 
                 currentGreenColor =
-                        new Color(0, greenValue, 0);
+                        Color.getHSBColor(hue, saturation, brightness);
             }
 
+            // IMPROVEMENT 4:
+            // Apply the green color directly to the text area.
+            // This fixes the hidden background color problem.
+
+            textArea.setBackground(currentGreenColor);
             getContentPane().setBackground(currentGreenColor);
         }
 
